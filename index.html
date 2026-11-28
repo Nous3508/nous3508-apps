@@ -7,39 +7,123 @@
 <meta name="description" content="AI 对话与账号设置">
 <link rel="icon" href="/nous3508-apps/assets/images/favicon.png">
 <style>
-  :root{--bg:#0e1220;--card:rgba(255,255,255,.05);--border:rgba(255,255,255,.1);--text:#edf2ff;--muted:#9aa6c1;
-        --accent:#9b5cff;--radius:16px}
+  :root{
+    --bg:#0e1220; --panel:rgba(255,255,255,.055); --panel-hover:rgba(255,255,255,.085);
+    --border:rgba(255,255,255,.10); --border-hover:rgba(155,92,255,.55);
+    --text:#edf2ff; --muted:#9aa6c1; --faint:#6f7891;
+    --accent:#9b5cff; --accent-2:#23d5ff;
+    --grad:linear-gradient(135deg,#9b5cff 0%,#23d5ff 100%);
+    --radius:18px; --ease:cubic-bezier(.22,.61,.36,1);
+  }
   *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-       color:var(--text);background:var(--bg) url("/nous3508-apps/assets/images/background.jpg") center/cover fixed no-repeat;
-       display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px}
-  .veil{position:fixed;inset:0;background:rgba(14,18,32,.9);z-index:-1}
-  h1{font-size:clamp(1.4rem,3vw,1.9rem);margin:0 0 6px;font-weight:700}
-  p.sub{color:var(--muted);margin:0 0 28px;font-size:.9rem}
-  .grid{display:grid;gap:12px;width:100%;max-width:520px}
-  a.card{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border:1px solid var(--border);
-         border-radius:var(--radius);background:var(--card);color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
-  a.card:hover{border-color:rgba(155,92,255,.5);transform:translateY(-1px)}
-  .card strong{font-size:.95rem}
-  .card small{color:var(--muted);font-size:.8rem}
-  footer{margin-top:28px;font-size:.78rem;color:var(--muted)}
-  footer a{color:var(--accent);text-decoration:none}
+  html,body{height:100%}
+  body{
+    margin:0; color:var(--text);
+    font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:var(--bg) url("/nous3508-apps/assets/images/background.jpg") center/cover fixed no-repeat;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:32px; -webkit-font-smoothing:antialiased;
+  }
+  .veil{position:fixed; inset:0; background:rgba(10,13,26,.88); z-index:-1}
+  .veil::after{
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(900px 420px at 50% 8%, rgba(155,92,255,.16), transparent 70%);
+    pointer-events:none;
+  }
+
+  .shell{width:100%; max-width:560px}
+
+  /* 顶部品牌行 */
+  .brand{display:flex; align-items:center; gap:10px; margin-bottom:26px; opacity:.9}
+  .brand img{width:26px; height:26px; border-radius:8px; border:1px solid var(--border)}
+  .brand span{font-size:.9rem; font-weight:600; letter-spacing:.2px}
+  .brand a{margin-left:auto; font-size:.78rem; color:var(--faint); text-decoration:none; transition:color .18s var(--ease)}
+  .brand a:hover{color:var(--accent-2)}
+
+  /* 标题区 */
+  h1{
+    font-size:clamp(1.7rem,4vw,2.2rem); margin:0 0 8px; font-weight:700; letter-spacing:-.01em;
+    color:#fff;
+  }
+  p.sub{color:var(--muted); margin:0 0 30px; font-size:.92rem}
+
+  /* 工具卡片 */
+  .grid{display:grid; gap:14px}
+  a.card{
+    position:relative; display:flex; align-items:center; gap:16px;
+    padding:20px 22px; border:1px solid var(--border); border-radius:var(--radius);
+    background:var(--panel); color:inherit; text-decoration:none;
+    backdrop-filter:blur(14px) saturate(130%); -webkit-backdrop-filter:blur(14px) saturate(130%);
+    transition:border-color .2s var(--ease), background .2s var(--ease), translate .2s var(--ease);
+  }
+  a.card:hover{border-color:var(--border-hover); background:var(--panel-hover); translate:0 -2px}
+  a.card:focus-visible{outline:2px solid var(--border-hover); outline-offset:3px}
+  .ico{
+    width:42px; height:42px; flex:0 0 42px; border-radius:12px;
+    display:grid; place-items:center; color:#fff;
+    background:var(--grad);
+  }
+  .ico svg{width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+  .txt{min-width:0}
+  .txt strong{display:block; font-size:.98rem; margin-bottom:3px}
+  .txt small{color:var(--muted); font-size:.8rem}
+  .arrow{margin-left:auto; color:var(--faint); transition:color .2s var(--ease), transform .2s var(--ease)}
+  a.card:hover .arrow{color:var(--accent); transform:translateX(3px)}
+
+  footer{margin-top:30px; font-size:.78rem; color:var(--faint); text-align:center}
+  footer a{color:var(--muted); text-decoration:none; border-bottom:1px solid rgba(255,255,255,.15)}
+  footer a:hover{color:var(--accent-2); border-bottom-color:var(--accent-2)}
+
+  /* 入场动画：轻微上浮 + 淡入，尊重 reduced-motion */
+  .rise{opacity:0; transform:translateY(10px); animation:rise .55s var(--ease) forwards}
+  .d1{animation-delay:.05s}.d2{animation-delay:.12s}.d3{animation-delay:.19s}.d4{animation-delay:.26s}
+  @keyframes rise{to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .rise{opacity:1; transform:none; animation:none}
+    a.card{transition:none}
+  }
 </style>
 </head>
 <body>
 <div class="veil"></div>
-<h1>工具站</h1>
-<p class="sub">AI 对话与账号设置</p>
-<div class="grid">
-  <a class="card" href="/nous3508-apps/chat/">
-    <strong>AI 对话</strong>
-    <small>多模型对话与本地历史记录</small>
-  </a>
-  <a class="card" href="/nous3508-apps/account/">
-    <strong>账号与设置</strong>
-    <small>登录、API Key 与偏好</small>
-  </a>
+
+<div class="shell">
+  <div class="brand rise d1">
+    <img src="/nous3508-apps/assets/images/favicon.png" alt="Nous">
+    <span>Nous</span>
+    <a href="https://nous3508.github.io/">← 返回主站</a>
+  </div>
+
+  <h1 class="rise d1">工具站</h1>
+  <p class="sub rise d2">主站之外的小工具，和站内搜索、学习路径互不干扰。</p>
+
+  <div class="grid">
+    <a class="card rise d3" href="/nous3508-apps/chat/">
+      <span class="ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-3.2-.6L3 21l1.7-5a8.1 8.1 0 0 1-.7-3.4 8.4 8.4 0 0 1 8.4-8.4 8.4 8.4 0 0 1 8.6 7.3Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>
+      </span>
+      <span class="txt">
+        <strong>AI 对话</strong>
+        <small>多模型对话，历史记录保存在本地浏览器</small>
+      </span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a class="card rise d4" href="/nous3508-apps/account/">
+      <span class="ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+      </span>
+      <span class="txt">
+        <strong>账号与设置</strong>
+        <small>登录状态、API Key 与界面偏好</small>
+      </span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <footer class="rise d4">
+    <a href="https://nous3508.github.io/">Nous の little nest</a>
+  </footer>
 </div>
-<footer><a href="https://nous3508.github.io/">← 回到 Nous の little nest</a></footer>
 </body>
 </html>
